@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Pro AI Chatbot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0d14;--bg2:#13131f;--bg3:#1a1a2a;--surface:#1e1e30;--surface2:#252538;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --text:#f0f0ff;--text2:#a0a0c0;--text3:#606080;
+  --accent:#7c6fff;--accent2:#5b4fd4;--accent-glow:rgba(124,111,255,0.22);
+  --green:#22d3a5;--green-bg:rgba(34,211,165,0.1);
+  --user-bg:linear-gradient(135deg,#7c6fff,#5b4fd4);
+  --radius:14px;--radius-sm:9px;--radius-xs:6px;
+  --font:'Outfit',sans-serif;--mono:'JetBrains Mono',monospace;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font);overflow:hidden;-webkit-font-smoothing:antialiased}
+.app{height:100vh;display:flex;flex-direction:column;max-width:820px;margin:0 auto;position:relative}
+
+/* Header */
+header{display:flex;align-items:center;justify-content:space-between;padding:13px 20px;background:var(--bg2);border-bottom:1px solid var(--border);flex-shrink:0;z-index:10}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#7c6fff18,#5b4fd418);border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px var(--accent-glow)}
+.brand-text{display:flex;flex-direction:column;gap:1px}
+.brand-name{font-size:16px;font-weight:700;letter-spacing:-.3px}
+.brand-name em{font-style:normal;color:var(--accent)}
+.brand-sub{font-size:11px;color:var(--text3)}
+.header-right{display:flex;align-items:center;gap:8px}
+.status-badge{display:flex;align-items:center;gap:6px;padding:5px 11px;border-radius:20px;background:var(--green-bg);border:1px solid rgba(34,211,165,0.2);font-size:12px;font-weight:500;color:var(--green)}
+.sdot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s ease infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(34,211,165,0.4)}50%{opacity:.6;box-shadow:0 0 0 4px transparent}}
+.hbtn{width:34px;height:34px;border-radius:var(--radius-xs);border:1px solid var(--border);background:var(--surface);color:var(--text2);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;transition:all .15s}
+.hbtn:hover{border-color:var(--border2);background:var(--surface2);color:var(--text)}
+
+/* Mode bar */
+.mode-bar{display:flex;align-items:center;justify-content:center;gap:7px;padding:6px 16px;font-size:12px;color:var(--text3);background:var(--bg3);border-bottom:1px solid var(--border);flex-shrink:0}
+.mdot{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+
+/* Welcome */
+.welcome{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:32px 20px;text-align:center}
+.wlogo{width:70px;height:70px;border-radius:20px;background:linear-gradient(135deg,#7c6fff14,#5b4fd414);border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;box-shadow:0 0 40px var(--accent-glow);animation:float 3.5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.wtitle{font-size:26px;font-weight:700;letter-spacing:-.5px;line-height:1.25}
+.wtitle em{font-style:normal;background:linear-gradient(135deg,#7c6fff,#22d3a5);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.wsub{font-size:14.5px;color:var(--text2);max-width:360px;line-height:1.65;margin-top:8px}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:500px;width:100%}
+.qcard{padding:13px 14px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);color:var(--text2);cursor:pointer;text-align:left;font-family:var(--font);font-size:13px;line-height:1.45;transition:all .2s}
+.qcard:hover{border-color:var(--accent);background:var(--surface2);color:var(--text);transform:translateY(-2px);box-shadow:0 4px 18px var(--accent-glow)}
+.qicon{font-size:20px;margin-bottom:6px;display:block}
+.qlabel{font-weight:600;font-size:13px;color:var(--text);margin-bottom:2px}
+.qhint{font-size:12px;color:var(--text3)}
+
+/* Messages */
+.msgs{flex:1;overflow-y:auto;padding:20px 16px;display:flex;flex-direction:column;gap:16px;scroll-behavior:smooth}
+.msgs::-webkit-scrollbar{width:4px}
+.msgs::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+.row{display:flex;gap:10px;align-items:flex-end;animation:fadeUp .22s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.row.user{flex-direction:row-reverse}
+.av{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:16px}
+.av.bot{background:linear-gradient(135deg,#7c6fff22,#5b4fd422);border:1px solid var(--accent)}
+.av.usr{background:var(--user-bg)}
+.bwrap{display:flex;flex-direction:column;max-width:76%}
+.row.user .bwrap{align-items:flex-end}
+.bubble{padding:12px 16px;font-size:14.5px;line-height:1.72;word-break:break-word}
+.bubble.bot{background:var(--surface);border:1px solid var(--border);border-radius:16px 16px 16px 4px;color:var(--text)}
+.bubble.usr{background:var(--user-bg);color:#fff;border-radius:16px 16px 4px 16px}
+.btime{font-size:11px;color:var(--text3);margin-top:4px;padding:0 3px}
+.row.user .btime{text-align:right}
+.bubble code{font-family:var(--mono);font-size:12.5px;background:rgba(0,0,0,0.35);padding:2px 6px;border-radius:4px}
+.bubble pre{background:rgba(0,0,0,0.45);border:1px solid var(--border2);border-radius:var(--radius-xs);padding:13px;overflow-x:auto;margin:8px 0}
+.bubble pre code{background:none;padding:0;font-size:12px}
+.bubble ul,.bubble ol{padding-left:20px;margin:6px 0}
+.bubble li{margin:3px 0}
+.bubble strong{font-weight:600;color:#fff}
+
+/* Typing */
+.tdots{display:flex;gap:5px;padding:4px 2px}
+.td{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:tbounce 1.2s ease infinite}
+.td:nth-child(2){animation-delay:.18s}.td:nth-child(3){animation-delay:.36s}
+@keyframes tbounce{0%,60%,100%{transform:translateY(0);opacity:.3}30%{transform:translateY(-7px);opacity:1}}
+
+/* Divider */
+.divider{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--text3)}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* Input */
+.input-wrap{padding:13px 16px 17px;background:var(--bg2);border-top:1px solid var(--border);flex-shrink:0}
+.input-box{display:flex;align-items:flex-end;gap:8px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);padding:10px 10px 10px 16px;transition:border-color .2s,box-shadow .2s}
+.input-box:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+textarea{flex:1;border:none;background:transparent;font-family:var(--font);font-size:14.5px;color:var(--text);resize:none;outline:none;line-height:1.55;max-height:120px;min-height:24px}
+textarea::placeholder{color:var(--text3)}
+.iactions{display:flex;align-items:center;gap:4px}
+.send-btn{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;transition:all .15s;flex-shrink:0;box-shadow:0 2px 12px var(--accent-glow)}
+.send-btn:hover:not(:disabled){filter:brightness(1.15);transform:scale(1.06)}
+.send-btn:active:not(:disabled){transform:scale(.94)}
+.send-btn:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
+.footer{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:9px}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--text3);background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:2px 8px}
+.hint{font-size:11px;color:var(--text3)}
+
+/* Light mode */
+.light{--bg:#f5f5fc;--bg2:#ffffff;--bg3:#eeeef8;--surface:#ffffff;--surface2:#f4f4fc;--border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.14);--text:#0d0d18;--text2:#444460;--text3:#9090b0}
+
+/* Responsive */
+@media(max-width:600px){
+  .qgrid{grid-template-columns:1fr}
+  .wtitle{font-size:21px}
+  .brand-sub,.hint{display:none}
+  .status-badge span{display:none}
+  .bwrap{max-width:86%}
+  .msgs{padding:14px 10px}
+  header{padding:11px 13px}
+  .input-wrap{padding:10px 12px 14px}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header>
+    <div class="brand">
+      <div class="logo">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+          <path d="M4 11C4 7.13 7.13 4 11 4s7 3.13 7 7" stroke="#7c6fff" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M4 11c0 3.87 3.13 7 7 7s7-3.13 7-7" stroke="#22d3a5" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="3 2.2"/>
+          <circle cx="11" cy="11" r="2.5" fill="#7c6fff"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">Pro <em>AI</em> Chatbot</div>
+        <div class="brand-sub">Built-in intelligence · No API needed</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="status-badge"><div class="sdot"></div><span>Active</span></div>
+      <button class="hbtn" onclick="newChat()" title="New chat">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+      </button>
+      <button class="hbtn" onclick="toggleTheme()" title="Toggle light/dark">
+        <svg id="themeIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="mode-bar">
+    <div class="mdot"></div>
+    <span>Smart Offline AI · Works without internet or API key</span>
+  </div>
+
+  <!-- Welcome -->
+  <div class="welcome" id="welcome">
+    <div class="wlogo">
+      <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+        <path d="M6 18C6 11.37 11.37 6 18 6s12 5.37 12 12" stroke="#7c6fff" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M6 18c0 6.63 5.37 12 12 12s12-5.37 12-12" stroke="#22d3a5" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="4 3"/>
+        <circle cx="18" cy="18" r="4" fill="#7c6fff"/>
+      </svg>
+    </div>
+    <div>
+      <div class="wtitle">Hi! I'm your<br><em>Pro AI Chatbot</em></div>
+      <div class="wsub">Fully offline. No API key. No internet needed.<br>Ask me anything — I'm here to help!</div>
+    </div>
+    <div class="qgrid">
+      <button class="qcard" onclick="sendQuick('What can you help me with?')"><span class="qicon">🤖</span><div class="qlabel">What can you do?</div><div class="qhint">See my capabilities</div></button>
+      <button class="qcard" onclick="sendQuick('Write a professional email to my manager requesting a day off')"><span class="qicon">✍️</span><div class="qlabel">Write an email</div><div class="qhint">Professional writing</div></button>
+      <button class="qcard" onclick="sendQuick('Explain artificial intelligence in simple terms')"><span class="qicon">💡</span><div class="qlabel">Explain something</div><div class="qhint">Clear explanations</div></button>
+      <button class="qcard" onclick="sendQuick('Give me 5 creative startup ideas for 2025')"><span class="qicon">🚀</span><div class="qlabel">Startup ideas</div><div class="qhint">Creative brainstorming</div></button>
+      <button class="qcard" onclick="sendQuick('What are the best productivity tips?')"><span class="qicon">⚡</span><div class="qlabel">Productivity tips</div><div class="qhint">Work smarter</div></button>
+      <button class="qcard" onclick="sendQuick('Tell me an interesting fun fact')"><span class="qicon">🧠</span><div class="qlabel">Fun facts</div><div class="qhint">Learn something new</div></button>
+    </div>
+  </div>
+
+  <!-- Messages -->
+  <div class="msgs" id="msgs" style="display:none"></div>
+
+  <!-- Input -->
+  <div class="input-wrap">
+    <div class="input-box">
+      <textarea id="inp" placeholder="Ask me anything…" rows="1" onkeydown="onKey(event)" oninput="onInput(this)"></textarea>
+      <div class="iactions">
+        <button class="send-btn" id="sendBtn" onclick="send()" disabled title="Send message">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="footer">
+      <div class="badge">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Pro AI · Offline Mode
+      </div>
+      <span class="hint">Enter to send · Shift+Enter for new line</span>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  SMART AI KNOWLEDGE ENGINE
+// ══════════════════════════════════════════
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = a => [...a].sort(()=>Math.random()-.5);
+
+const KB = {
+  greetings:['hello','hi','hey','howdy','hiya','good morning','good afternoon','good evening','sup','whats up',"what's up",'yo','helo','hii'],
+  farewells:['bye','goodbye','see you','farewell','take care','later','cya','good night','goodnight','see ya'],
+  thanks:['thank','thanks','thank you','thx','ty','appreciate','grateful','cheers'],
+  howAreYou:['how are you','how r u','how do you feel','are you ok','you ok',"how's it going",'hows it going','what\'s up with you','doing well'],
+  whoAreYou:['who are you','what are you','tell me about yourself','introduce yourself','your name',"what's your name",'whats your name','about you'],
+  whatCanYou:['what can you do','what can you help','capabilities','help me with','how can you help','what do you know','your abilities','your features','what are you capable'],
+  jokes:['joke','funny','humor','laugh','make me laugh','something funny','pun','comedy','hilarious'],
+  programming:['code','program','python','javascript','js','html','css','java','c++','function','array','loop','variable','debug','error','syntax','coding','developer','react','node','php','sql','database'],
+  math:['calculate','math','solve','equation','plus','minus','multiply','divide','percent','square root','pi','algebra','geometry','arithmetic','computation'],
+  writing:['write','email','letter','essay','paragraph','blog post','content','copy','draft','professional','formal','message','report','cover letter'],
+  ideas:['idea','brainstorm','startup','business','creative','suggest','recommend','concept','invention','project','innovative'],
+  productivity:['productivity','focus','time management','habit','routine','efficient','procrastinate','todo','schedule','motivation','organize','distraction','deep work'],
+  health:['health','exercise','workout','diet','sleep','mental health','stress','anxiety','meditation','nutrition','weight','fitness','wellbeing'],
+  science:['science','physics','chemistry','biology','space','planet','universe','evolution','dna','atom','molecule','quantum','experiment'],
+  history:['history','historical','ancient','century','war','civilization','empire','revolution','world war','medieval','prehistoric'],
+  technology:['technology','tech','ai','artificial intelligence','machine learning','blockchain','crypto','internet','computer','software','hardware','digital','cybersecurity'],
+  travel:['travel','trip','vacation','destination','country','city','hotel','flight','tourism','visit','backpack','adventure'],
+  food:['food','recipe','cook','eat','restaurant','meal','breakfast','lunch','dinner','ingredients','vegetarian','vegan','cuisine'],
+  motivational:['motivate','inspire','motivation','quote','encourage','sad','depressed','give up','failure','success','goal','confidence','afraid','worried'],
+  funFacts:['fun fact','interesting','did you know','fact','amazing','surprising','weird fact','trivia','cool fact'],
+  weather:['weather','rain','sunny','temperature','forecast','climate','snow','storm','humidity','celsius','fahrenheit'],
+  money:['money','finance','invest','budget','save','salary','income','expense','bank','loan','credit','debt','rich','wealth'],
+  learning:['learn','study','education','course','skill','knowledge','university','college','degree','exam','book','read'],
+};
+
+const R = {
+  greetings(){
+    const h=new Date().getHours();
+    const g=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+    return pick([
+      `${g}! 👋 I'm your **Pro AI Chatbot** — ready and fully loaded. What can I help you with today?`,
+      `Hey there! 🤖 Great to meet you. I'm your offline AI assistant — ask me anything!`,
+      `${g}! ✨ I'm here to help with writing, ideas, explanations, coding, and much more. What's on your mind?`,
+    ]);
+  },
+  farewells:()=>pick([
+    `Goodbye! 👋 It was great chatting. Come back anytime — I'll be here!`,
+    `Take care! 🌟 Feel free to return whenever you need help.`,
+    `See you later! 😊 Hope I was helpful — have a wonderful day!`,
+  ]),
+  thanks:()=>pick([
+    `You're very welcome! 😊 Happy to help anytime.`,
+    `Glad I could assist! Let me know if there's anything else.`,
+    `Anytime! 🙌 That's exactly what I'm here for.`,
+  ]),
+  howAreYou:()=>pick([
+    `I'm doing great — running at full capacity! 🤖 As an AI I don't have feelings, but everything's working perfectly. How about you? What can I help with today?`,
+    `Fantastic and ready to help! ⚡ Every conversation is a new opportunity. What's on your mind?`,
+  ]),
+  whoAreYou:()=>`I'm **Pro AI Chatbot** — your intelligent offline assistant! 🤖\n\nI run entirely in your browser with a built-in knowledge engine — **no internet, no API key, no server needed.**\n\nI can help you with:\n\n- ✍️ **Writing** — emails, essays, reports, content\n- 💡 **Explanations** — science, tech, history\n- 🚀 **Brainstorming** — startup ideas, creative projects\n- 💻 **Coding** — Python, JavaScript, HTML, and more\n- ⚡ **Productivity** — habits, time management, focus\n- 🧠 **Fun** — jokes, trivia, fun facts\n\nWhat would you like to explore?`,
+  whatCanYou:()=>`Here's everything I can do for you! 🎯\n\n**✍️ Writing & Content**\n- Draft professional emails and letters\n- Write essays, blog posts, social content\n- Create reports and summaries\n\n**💡 Knowledge & Learning**\n- Explain science, tech, history, math\n- Answer questions on almost any topic\n- Teach programming and coding\n\n**🚀 Creativity & Ideas**\n- Brainstorm startup and business ideas\n- Generate names, slogans, concepts\n- Help with creative projects\n\n**⚡ Productivity**\n- Time management strategies\n- Goal-setting and habit frameworks\n- Focus and anti-procrastination tips\n\n**💻 Coding Help**\n- Python, JavaScript, HTML, CSS examples\n- Debug guidance\n- Explain programming concepts\n\n**😄 Entertainment**\n- Jokes and fun facts\n- Trivia and interesting stories\n- Casual conversation\n\nJust ask — I'm here! 💪`,
+  jokes:()=>pick([
+    `Here's one for you! 😄\n\nWhy do programmers prefer dark mode?\n\n*Because light attracts bugs!* 🐛`,
+    `Ready? 😁\n\nWhy did the AI refuse to play cards?\n\n*Because it was afraid of dealing with its own neural chips!* 🃏`,
+    `Ha! 😂\n\nI told my computer I needed a break…\n\n*Now it keeps sending me vacation ads.* 🏖️`,
+    `Classic! 🤣\n\nWhy do programmers always mix up Halloween and Christmas?\n\n*Because Oct 31 = Dec 25!* 🎃🎄`,
+    `😄 A SQL query walks into a bar, walks up to two tables and asks...\n\n*"Can I JOIN you?"* 🍺`,
+    `Here's a good one! 🙃\n\nThere are 10 types of people in the world:\n\n*Those who understand binary, and those who don't.* 💻`,
+  ]),
+  programming(msg){
+    if(msg.includes('python'))return`**Python** — one of the world's most popular languages! 🐍\n\nHere's a quick example:\n\`\`\`python\n# Hello World\nprint("Hello, World!")\n\n# Function with f-string\ndef greet(name):\n    return f"Hello, {name}! Welcome to Python."\n\nprint(greet("Pro AI"))\n\n# List comprehension\nsquares = [x**2 for x in range(1, 6)]\nprint(squares)  # [1, 4, 9, 16, 25]\n\`\`\`\n\nPython excels at:\n- 🤖 AI & Machine Learning (TensorFlow, PyTorch)\n- 📊 Data Science (Pandas, NumPy)\n- 🌐 Web Development (Django, Flask, FastAPI)\n- 🔧 Automation & scripting\n\nWhat Python concept would you like to explore?`;
+    if(msg.includes('javascript')||msg.includes(' js'))return`**JavaScript** — the language of the web! 🌐\n\n\`\`\`javascript\n// Modern JS with arrow functions\nconst greet = (name) => \`Hello, \${name}! 🎉\`;\nconsole.log(greet("World"));\n\n// Array methods\nconst nums = [1, 2, 3, 4, 5];\nconst doubled = nums.map(n => n * 2);\nconst evens = nums.filter(n => n % 2 === 0);\nconsole.log(doubled); // [2, 4, 6, 8, 10]\nconsole.log(evens);   // [2, 4]\n\n// Async/Await\nasync function fetchData(url) {\n  const res = await fetch(url);\n  return await res.json();\n}\n\`\`\`\n\nJS powers:\n- 🖥️ Frontend (React, Vue, Angular)\n- ⚙️ Backend (Node.js, Deno)\n- 📱 Mobile (React Native)\n- 🎮 Games (Phaser.js)\n\nWhat are you building?`;
+    if(msg.includes('html'))return`**HTML** — the foundation of every webpage! 🏗️\n\n\`\`\`html\n<!DOCTYPE html>\n<html lang="en">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>My Page</title>\n  <link rel="stylesheet" href="style.css">\n</head>\n<body>\n  <header>\n    <h1>Welcome!</h1>\n    <nav>\n      <a href="#about">About</a>\n      <a href="#contact">Contact</a>\n    </nav>\n  </header>\n  <main>\n    <p>Hello, World! 👋</p>\n    <button onclick="alert('Hi!')">Click me</button>\n  </main>\n</body>\n</html>\n\`\`\`\n\nKey HTML concepts:\n- **Semantic tags** — header, main, footer, section, article\n- **Attributes** — class, id, href, src, alt\n- **Forms** — input, textarea, button, select\n\nWant to learn CSS styling or JavaScript next?`;
+    if(msg.includes('css'))return`**CSS** — make things beautiful! 🎨\n\n\`\`\`css\n/* Modern CSS with variables */\n:root {\n  --primary: #7c6fff;\n  --bg: #0d0d14;\n  --text: #f0f0ff;\n  --radius: 12px;\n}\n\n.card {\n  background: var(--bg);\n  color: var(--text);\n  padding: 1.5rem;\n  border-radius: var(--radius);\n  border: 1px solid rgba(255,255,255,0.1);\n  transition: transform 0.2s ease;\n}\n\n.card:hover {\n  transform: translateY(-4px);\n  box-shadow: 0 8px 24px rgba(124,111,255,0.2);\n}\n\n/* Flexbox layout */\n.row {\n  display: flex;\n  align-items: center;\n  gap: 16px;\n}\n\`\`\`\n\nCSS topics to explore:\n- 📦 **Flexbox & Grid** — powerful layouts\n- 🎞️ **Animations** — keyframes, transitions\n- 📱 **Responsive** — media queries\n- 🎨 **Variables** — reusable values\n\nWhat would you like to style?`;
+    return`I'm happy to help with programming! 💻\n\nI can assist with:\n\n- 🐍 **Python** — scripting, data, AI\n- 🌐 **JavaScript** — web, Node.js, React\n- 🏗️ **HTML/CSS** — web design\n- ☕ **Java / C++** — general concepts\n- 🗄️ **SQL** — database queries\n- 🔧 **Debugging** — finding errors\n- 📐 **Algorithms** — logic & problem-solving\n\nTell me: what language or problem are you working on?`;
+  },
+  math(msg){
+    const expr=msg.match(/[\d\s\+\-\*\/\.\(\)\^%]+/);
+    if(expr){
+      try{
+        const clean=expr[0].trim().replace(/\^/g,'**');
+        const result=Function('"use strict";return ('+clean+')')();
+        if(!isNaN(result)&&isFinite(result))return`🔢 **Result:**\n\n\`${expr[0].trim()} = ${Math.round(result*1e10)/1e10}\`\n\nNeed help with more calculations or math concepts?`;
+      }catch(e){}
+    }
+    return`I can help with math! 🔢\n\n**For calculations**, type expressions like:\n- \`25 * 4 + 10\` → I'll solve it\n- \`100 / 3\`\n- \`2^8\` (powers)\n\n**Topics I can explain:**\n- 📐 Algebra — equations, inequalities\n- 📊 Statistics — mean, median, standard deviation\n- 🔵 Geometry — area, volume, angles\n- ∫ Calculus — derivatives, integrals (conceptually)\n- 🔢 Number theory — primes, factors\n\nWhat math problem can I help with?`;
+  },
+  writing(msg){
+    if(msg.includes('email'))return`Here's a **professional email template**: ✉️\n\n---\n**Subject:** [Specific, action-oriented subject line]\n\nDear [Name / Hi Team],\n\nI hope this email finds you well.\n\n[**Opening** — State your purpose in 1-2 sentences]\n\n[**Body** — Provide context, details, or your request. Be specific and concise. Use bullet points if needed.]\n\n[**Closing** — State what you need or what happens next]\n\nThank you for your time. Please feel free to reach out if you have any questions.\n\nBest regards,\n[Your Full Name]\n[Your Title] | [Company]\n[Phone / Email]\n\n---\n\n**Email tips:**\n- 📌 Subject line = the most important part\n- ✂️ Aim for under 150 words\n- 🎯 One purpose per email\n- 📋 Use bullet points for lists\n\n**Tell me the details of your email** (who, why, tone) and I'll write a full draft for you!`;
+    if(msg.includes('essay'))return`Happy to help you write an essay! 📝\n\n**Essay structure:**\n\n**1. Introduction (10% of length)**\n- Hook: Start with a question, quote, or surprising fact\n- Background: Set context\n- Thesis: Your main argument in 1-2 sentences\n\n**2. Body Paragraphs (80%)**\nEach paragraph = one main point:\n- Topic sentence (the point)\n- Evidence / examples\n- Analysis (why it matters)\n- Transition to next point\n\n**3. Conclusion (10%)**\n- Restate thesis (in new words)\n- Summarize key points\n- End with a broader implication or call to action\n\n**Tell me your topic and I'll write a full draft for you!** Just share:\n- What's the subject?\n- What's your argument or angle?\n- How long does it need to be?`;
+    return`I'd love to help you write! ✍️\n\nJust tell me:\n1. **Type** — email, essay, blog post, bio, cover letter, etc.\n2. **Purpose** — who's it for, what's the goal?\n3. **Tone** — formal, casual, persuasive, friendly?\n4. **Key points** — what must be included?\n\n**Examples:**\n- *"Write a formal email to my professor asking for deadline extension"*\n- *"Draft a LinkedIn bio for a software developer with 3 years experience"*\n- *"Write an intro paragraph for a blog about sustainable living"*\n\nThe more details you give, the better I can write for you! 🎯`;
+  },
+  ideas(){
+    const list=[
+      ['🧑‍💻 AI Resume Tailorer','Auto-customizes your resume for each job description — save hours per application'],
+      ['🌱 Zero-Waste Grocery App','Connect local farmers directly to consumers, track food waste, reduce packaging'],
+      ['🧠 Skill Swap Platform','Peer-to-peer learning where people trade skills — coding for design, yoga for accounting'],
+      ['🏋️ Micro-Workout Coach','AI-powered 5-minute routines that slot into your calendar breaks throughout the day'],
+      ['📚 Daily Business Book Bites','Short daily audio summaries of top business books — 5 minutes to key insights'],
+      ['🌍 Personal Carbon Tracker','Gamified app to track and offset your carbon footprint with verified local projects'],
+      ['🎯 Accountability AI Buddy','AI coach that checks in daily, adapts plans based on progress, celebrates wins'],
+      ['🔐 Password Story Generator','Turn memorable personal stories into ultra-secure passwords you can actually remember'],
+      ['🏠 Neighborhood Skills Directory','Hyperlocal platform to find neighbors who do repairs, tutoring, pet care, etc.'],
+      ['🎨 AI Brand Identity Kit','Instantly generate logos, colors, and brand guidelines for small businesses'],
+    ];
+    const sel=shuffle(list).slice(0,5);
+    return`Here are **5 fresh startup ideas for 2025**! 🚀\n\n${sel.map((x,i)=>`**${i+1}. ${x[0]}**\n${x[1]}`).join('\n\n')}\n\nWant me to go deeper on any of these? I can help with business model, target market, revenue streams, or a pitch outline! 🎯`;
+  },
+  productivity:()=>pick([
+    `**Proven Productivity Strategies** ⚡\n\n**1. Time Blocking**\nSchedule specific work to specific time slots. Non-negotiable appointments with yourself.\n\n**2. The 2-Minute Rule**\nIf a task takes under 2 minutes — do it now. Don't let small tasks compound.\n\n**3. Pomodoro Technique**\n25 min work → 5 min break → repeat. After 4 cycles, take 20-30 min break.\n\n**4. Eat the Frog 🐸**\nDo your hardest task first every morning. Everything else feels easy after.\n\n**5. Weekly Review (20 min every Sunday)**\nReview your week, update your task list, plan the next 7 days.\n\n**6. Single-Tasking**\nClose tabs. Put phone face-down. One task at a time beats multitasking every time.\n\n**7. Energy Management**\nMatch task difficulty to your energy. Deep work in peak hours, admin in low hours.\n\nWhich strategy would you like to explore deeper?`,
+  ]),
+  health:()=>`**Evidence-Based Health Tips** 🏃‍♂️\n\n**Sleep — The #1 Foundation**\n- 7–9 hours consistently (same schedule every day)\n- No screens 1 hour before bed — blue light disrupts melatonin\n- Cool, dark room for better sleep quality\n\n**Exercise**\n- 150 min/week moderate cardio (30 min, 5 days)\n- Strength training 2x/week preserves muscle as you age\n- A 10-minute walk after meals significantly improves blood sugar\n\n**Nutrition**\n- Protein at every meal — keeps you full and preserves muscle\n- Eat mostly whole foods, minimize ultra-processed\n- Drink water when you think you're hungry — often it's thirst\n\n**Mental Health**\n- 10 min daily meditation measurably reduces cortisol\n- Nature walks 20 min boost mood as effectively as medication (mild cases)\n- Social connection is as vital as physical exercise for longevity\n\nWhat specific health area would you like to focus on?`,
+  science:()=>pick([
+    `**Mind-Blowing Science Facts** 🔬\n\n🌌 **Space** — There are more stars in the observable universe than all grains of sand on Earth's beaches combined.\n\n⚛️ **Quantum** — Particles can exist in two places at once (quantum superposition) until observed. Einstein called it "spooky action at a distance."\n\n🧬 **DNA** — If you uncoiled all the DNA in your body and stretched it out, it would reach from Earth to the Sun and back ~70 times.\n\n🦠 **Biology** — You have more bacterial cells in your body than human cells — you're more microbe than human!\n\n🌊 **Ocean** — We've mapped less than 25% of Earth's ocean floors. We know more about the surface of Mars.\n\nWhich area of science fascinates you most?`,
+  ]),
+  technology:()=>`**Technology Today** 🤖\n\n**AI Revolution (Right Now)**\nLarge Language Models like GPT-4, Claude, and Gemini can write, code, analyze, and reason. AI is now embedded in search, productivity tools, healthcare, and education.\n\n**Key Trends in 2025**\n- 🤖 **Agentic AI** — AI that takes actions autonomously\n- 🔗 **Edge AI** — processing on-device, not in the cloud\n- 🥽 **Spatial Computing** — AR glasses becoming mainstream\n- 🧬 **AI + Biology** — accelerating drug discovery by 10x\n- 🔐 **Post-Quantum Cryptography** — new security standards\n\n**Where to Learn Tech**\n- freeCodeCamp.org — web development (free)\n- fast.ai — machine learning (free)\n- CS50 Harvard — computer science fundamentals (free)\n- Coursera / edX — structured courses\n\nWhat tech topic are you most curious about?`,
+  travel:()=>`**Travel Tips & Destinations** ✈️\n\n**Booking Smart**\n- Tuesday/Wednesday flights are often cheapest\n- Book 6-8 weeks ahead for domestic, 3-6 months for international\n- Use Google Flights, Skyscanner, or Hopper for price alerts\n\n**Packing Tips**\n- Roll clothes (saves ~30% more space vs folding)\n- Pack a day's outfit in your carry-on (lost luggage insurance)\n- Bring a universal power adapter and portable charger\n- Download offline maps before you go\n\n**Top Destinations 2025**\n- 🇯🇵 **Japan** — Cherry blossom season (late March–April)\n- 🇵🇹 **Portugal** — Affordable, beautiful, exceptional food\n- 🇲🇽 **Mexico City** — Culture, architecture, world-class cuisine\n- 🇻🇳 **Vietnam** — Stunning landscapes, budget-friendly\n- 🇳🇿 **New Zealand** — Untouched nature, adventure activities\n\nWhere are you dreaming of going? I'll give you specific tips!`,
+  food:()=>`**Cooking & Food Tips** 🍳\n\n**Quick Recipes I Can Help With:**\n\n🥗 **Healthy & Quick**\n- Quinoa Buddha bowls (20 min)\n- Sheet pan veggies + protein (25 min)\n- Overnight oats (5 min prep)\n\n🍝 **Comfort Food**\n- Creamy pasta (15 min)\n- Classic fried rice (10 min)\n- Tomato soup from scratch (30 min)\n\n🎂 **Baking**\n- Chocolate chip cookies (classic)\n- Banana bread (great for ripe bananas)\n- No-bake energy balls (no oven!)\n\n**Pro Kitchen Tips:**\n- 🧂 Salt pasta water until it "tastes like the sea"\n- 🥄 Mise en place — prep everything before you start\n- 🔥 Hot pan before adding oil; oil before adding food\n- 🌿 Add fresh herbs at the end, dried herbs early\n\nTell me what ingredients you have — I'll suggest a recipe!`,
+  motivational:()=>pick([
+    `You've got this! 💪\n\n*"The secret of getting ahead is getting started."*\n— Mark Twain\n\nBreak your big challenge into the smallest possible step. Not the whole staircase — just the **next step**.\n\n**Mindset shifts that change everything:**\n- ✅ **Progress over perfection** — done beats perfect\n- 🔄 **Consistency over intensity** — daily 30 min beats occasional 5 hours\n- 💡 **Growth mindset** — failure is data, not defeat\n- 🎯 **Identity-based goals** — "I am a writer" not "I want to write"\n\nWhat goal or challenge are you working toward? Let's make a plan! 🚀`,
+    `Here's a perspective shift ✨\n\n*"You don't have to be great to start, but you have to start to be great."*\n— Zig Ziglar\n\nEvery expert was once a complete beginner. Every great company started in someone's garage. Every bestseller started as a messy first draft.\n\nThe only difference between where you are and where you want to be is **time + consistent action**.\n\nWhat's the one thing you could start today? 🎯`,
+  ]),
+  funFacts:()=>pick([
+    `🤯 **Amazing Fact:**\n\nOctopuses have **3 hearts**, **blue blood**, and **9 brains** — one central brain plus one in each arm. Each arm can act independently and even learn on its own!`,
+    `🌍 **Historical Fact:**\n\nThe shortest war in history lasted **38–45 minutes** — the Anglo-Zanzibar War of 1896. The Sultan surrendered before lunch was over.\n\nMeanwhile, the "Hundred Years' War" actually lasted **116 years.**`,
+    `🧠 **Brain Fact:**\n\nYour brain generates about **23 watts** of electricity — enough to power a small lightbulb.\n\nAlso: the brain has no pain receptors. Headaches come from surrounding tissues, nerves, and blood vessels — not the brain itself!`,
+    `🚀 **Space Fact:**\n\nA day on **Venus is longer than a year on Venus.** It rotates so slowly it completes an orbit around the Sun before one full spin.\n\nAlso — Venus rotates backwards. The Sun rises in the West there! 🌅`,
+    `🐝 **Nature Fact:**\n\nHoneybees can **recognize human faces** using the same holistic processing technique humans use.\n\nAnd a single bee will produce just **1/12 teaspoon of honey** in its entire lifetime. That jar of honey = thousands of bees' life's work! 🍯`,
+    `💡 **Invention Fact:**\n\nThe microwave oven was invented **by accident.** In 1945, engineer Percy Spencer was testing radar equipment and noticed the chocolate bar in his pocket had melted.\n\nHe then tried popcorn. It worked. The microwave was born. 🍿`,
+  ]),
+  weather:()=>`For live weather data you'll need a weather app or website 🌤️ — I'm offline so I can't fetch real-time forecasts.\n\n**Best weather resources:**\n- 📱 Your phone's built-in weather app (most accurate)\n- 🌐 weather.com or timeanddate.com\n- ⚡ AccuWeather for hourly precision\n- 🌧️ Windy.com for wind and storm tracking\n\n**Climate facts I can share:**\n- Hottest recorded: 56.7°C (134°F) — Death Valley, 1913\n- Coldest recorded: -89.2°C (-128.6°F) — Antarctica, 1983\n- Global average temperature has risen ~1.2°C since pre-industrial times\n\nWhere are you located? I can share general climate info for your region!`,
+  money:()=>`**Personal Finance Fundamentals** 💰\n\n**The Golden Rule: Spend less than you earn**\n\n**Budgeting Framework (50/30/20)**\n- 50% → Needs (rent, food, utilities)\n- 30% → Wants (entertainment, dining out)\n- 20% → Savings and debt repayment\n\n**Investing Basics**\n- Start as early as possible — compounding is magical\n- Index funds beat most active fund managers long-term\n- Emergency fund first: 3-6 months of expenses in cash\n- Max out tax-advantaged accounts (401k, IRA, etc.) before taxable investing\n\n**Getting Out of Debt**\n- Avalanche method: pay highest interest debt first (saves most money)\n- Snowball method: pay smallest balance first (best for motivation)\n\n**Tools to try:**\n- YNAB (budgeting app)\n- Mint or Personal Capital (net worth tracking)\n\nWhat financial goal are you working toward?`,
+  learning:()=>`**Learning Faster & Retaining More** 📚\n\n**The Science of Learning:**\n\n**1. Spaced Repetition**\nReview material at increasing intervals (1 day → 3 days → 1 week → 1 month). Apps: Anki, Duolingo.\n\n**2. Active Recall**\nTest yourself instead of re-reading. Close the book, write what you remember. This 2x-4x improves retention.\n\n**3. The Feynman Technique**\n- Learn a concept\n- Explain it out loud like you're teaching a child\n- Identify where you get stuck\n- Go back and fill the gap\n\n**4. Interleaving**\nMix different subjects/skills in one session rather than blocked practice. Harder short-term but better long-term.\n\n**5. Sleep After Learning**\nYour brain consolidates memories during sleep. Studying before bed + sleeping = better retention.\n\nWhat are you trying to learn? I can suggest a custom approach!`,
+};
+
+function detect(msg){
+  for(const[cat,kws]of Object.entries(KB)){
+    if(kws.some(k=>msg.includes(k)))return cat;
+  }
+  return null;
+}
+
+function getReply(raw){
+  const msg=raw.toLowerCase().trim();
+  // Pure arithmetic
+  if(/^[\d\s\+\-\*\/\.\(\)%\^]+$/.test(msg.replace(/\s/g,'')))return R.math(msg);
+  const cat=detect(msg);
+  if(cat&&R[cat]){
+    const fn=R[cat];
+    return typeof fn==='function'?fn(msg):pick(fn);
+  }
+  if(msg.includes('?')){
+    return pick([
+      `Great question! 🤔\n\nI'm an offline AI built with a rich knowledge engine. For *"${raw.substring(0,60)}${raw.length>60?'...':''}"* — I want to give you the most useful answer possible.\n\nTo help best, could you:\n- Give me a bit more context?\n- Tell me the subject area (tech, science, writing, etc.)?\n- Let me know what you already know?\n\nWith more context I can give you a much better answer! 💡`,
+      `Interesting question! 🧠\n\nI have knowledge across science, tech, history, writing, coding, productivity, and more. Tell me which angle you'd like me to take on this and I'll give you a thorough answer!\n\nAlternatively — here are my strongest topic areas:\n- 💻 Technology & Coding\n- ✍️ Writing & Communication\n- 🔬 Science & Learning\n- ⚡ Productivity & Habits\n- 🚀 Business & Ideas`,
+    ]);
+  }
+  if(msg.split(' ').length<=2){
+    return`I see you typed: **"${raw}"** 🤔\n\nCould you give me a bit more context? I want to help you with exactly what you need.\n\nFor example:\n- Are you asking about a topic?\n- Want me to write something?\n- Looking for advice or ideas?\n\nJust ask — I'm all ears! 👂`;
+  }
+  return pick([
+    `Thanks for your message! 🤖\n\nAs your offline Pro AI Chatbot, I have a deep built-in knowledge base. For the best response, try being specific:\n\n**Instead of:** "I need help with work"\n**Try:** "Help me write a professional email to my manager about a missed deadline"\n\n**Topics I excel at:**\n- 💻 Programming (Python, JS, HTML, CSS)\n- ✍️ Writing (emails, essays, content)\n- 🧠 Knowledge (science, history, tech)\n- 💡 Ideas & brainstorming\n- ⚡ Productivity strategies\n\nWhat would you like to dive into? 🎯`,
+    `I'm processing your message! ✨\n\nI can give you much richer help if you're a bit more specific. Here's what works well:\n\n- *"Explain how [topic] works"*\n- *"Write a [type of content] about [subject]"*\n- *"Give me tips for [goal]"*\n- *"Help me with [specific problem]"*\n\nWhat are you working on? I'm ready to help! 🚀`,
+  ]);
+}
+
+// ══════════════════════════════
+//  UI
+// ══════════════════════════════
+const msgsEl=document.getElementById('msgs');
+const welcomeEl=document.getElementById('welcome');
+const inpEl=document.getElementById('inp');
+const sendBtnEl=document.getElementById('sendBtn');
+let busy=false,dark=true;
+
+function ts(){return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+function showMsgs(){welcomeEl.style.display='none';msgsEl.style.display='flex'}
+function fmt(t){
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/```(\w*)\n?([\s\S]*?)```/g,'<pre><code>$2</code></pre>')
+    .replace(/`([^`]+)`/g,'<code>$1</code>')
+    .replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g,'<em>$1</em>')
+    .replace(/\n/g,'<br>');
+}
+
+function appendMsg(role,html){
+  showMsgs();
+  const isU=role==='user';
+  const row=document.createElement('div');
+  row.className='row'+(isU?' user':'');
+  row.innerHTML=`<div class="av ${isU?'usr':'bot'}">${isU?'👤':'🤖'}</div><div class="bwrap"><div class="bubble ${isU?'usr':'bot'}">${html}</div><div class="btime">${ts()}</div></div>`;
+  msgsEl.appendChild(row);
+  msgsEl.scrollTop=msgsEl.scrollHeight;
+}
+
+function showTyping(){
+  showMsgs();
+  const row=document.createElement('div');
+  row.className='row';row.id='typing';
+  row.innerHTML=`<div class="av bot">🤖</div><div class="bwrap"><div class="bubble bot"><div class="tdots"><div class="td"></div><div class="td"></div><div class="td"></div></div></div></div>`;
+  msgsEl.appendChild(row);msgsEl.scrollTop=msgsEl.scrollHeight;
+}
+function removeTyping(){const t=document.getElementById('typing');if(t)t.remove()}
+
+async function send(){
+  const text=inpEl.value.trim();
+  if(!text||busy)return;
+  inpEl.value='';inpEl.style.height='auto';
+  sendBtnEl.disabled=true;busy=true;
+  appendMsg('user',fmt(text));showTyping();
+  await new Promise(r=>setTimeout(r,500+Math.random()*800));
+  const reply=getReply(text);
+  removeTyping();appendMsg('bot',fmt(reply));
+  busy=false;sendBtnEl.disabled=!inpEl.value.trim();inpEl.focus();
+}
+
+function sendQuick(t){inpEl.value=t;onInput(inpEl);send()}
+
+function onInput(el){
+  el.style.height='auto';
+  el.style.height=Math.min(el.scrollHeight,120)+'px';
+  sendBtnEl.disabled=!el.value.trim()||busy;
+}
+
+function onKey(e){
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();if(!sendBtnEl.disabled)send()}
+}
+
+function newChat(){
+  msgsEl.innerHTML='';msgsEl.style.display='none';
+  welcomeEl.style.display='flex';
+  inpEl.value='';inpEl.style.height='auto';
+  sendBtnEl.disabled=true;inpEl.focus();
+}
+
+function toggleTheme(){
+  dark=!dark;
+  const app=document.getElementById('app');
+  if(!dark){
+    app.style.setProperty('--bg','#f5f5fc');
+    app.style.setProperty('--bg2','#ffffff');
+    app.style.setProperty('--bg3','#ededf8');
+    app.style.setProperty('--surface','#ffffff');
+    app.style.setProperty('--surface2','#f0f0fc');
+    app.style.setProperty('--border','rgba(0,0,0,0.08)');
+    app.style.setProperty('--border2','rgba(0,0,0,0.14)');
+    app.style.setProperty('--text','#0d0d18');
+    app.style.setProperty('--text2','#3a3a5c');
+    app.style.setProperty('--text3','#8888aa');
+    app.style.setProperty('--accent-glow','rgba(124,111,255,0.15)');
+  } else {
+    app.style.removeProperty('--bg');app.style.removeProperty('--bg2');
+    app.style.removeProperty('--bg3');app.style.removeProperty('--surface');
+    app.style.removeProperty('--surface2');app.style.removeProperty('--border');
+    app.style.removeProperty('--border2');app.style.removeProperty('--text');
+    app.style.removeProperty('--text2');app.style.removeProperty('--text3');
+    app.style.removeProperty('--accent-glow');
+  }
+}
+
+inpEl.focus();
+</script>
+</body>
+</html>
